@@ -15,6 +15,7 @@ tar czf - -C "$SRC" \
   --exclude=.git \
   --exclude=.env \
   --exclude=data \
+  --exclude=data-backups \
   --exclude=screenshots \
   . | ssh "$HOST" "mkdir -p $DEST && tar xzf - -C $DEST"
 

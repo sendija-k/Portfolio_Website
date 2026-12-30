@@ -3,6 +3,7 @@ require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }
 const express = require('express');
 const path = require('path');
 const https = require('https');
+const crypto = require('crypto');
 const fs = require('fs').promises;
 const session = require('express-session');
 
@@ -23,6 +24,9 @@ if (!SESSION_SECRET) {
     process.exit(1);
 }
 
+// Behind Cloudflare: trust X-Forwarded-Proto so the session cookie can be marked Secure on HTTPS
+app.set('trust proxy', 1);
+
 // Session configuration
 app.use(session({
     secret: SESSION_SECRET,
@@ -31,7 +35,8 @@ app.use(session({
     cookie: {
         maxAge: 1000 * 60 * 60 * 24, // 24 hours
         httpOnly: true,
-        secure: false // Set to true if using HTTPS
+        sameSite: 'strict',
+        secure: 'auto' // Secure over HTTPS (live site), plain over http://localhost
     }
 }));
 
@@ -86,6 +91,17 @@ app.get('/api/markdown', async (req, res) => {
         return res.json({ success: false, error: 'URL parameter is required' });
     }
 
+    // Only proxy GitHub README files, so the server can't be used to fetch arbitrary URLs
+    let parsed;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return res.status(400).json({ success: false, error: 'Invalid URL' });
+    }
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'raw.githubusercontent.com') {
+        return res.status(400).json({ success: false, error: 'Only raw.githubusercontent.com URLs are allowed' });
+    }
+
     https.get(url, (response) => {
         let data = '';
 
@@ -105,17 +121,57 @@ app.get('/api/markdown', async (req, res) => {
     });
 });
 
+// Compare via SHA-256 digests so the check takes the same time whatever the input
+function safeEqual(a, b) {
+    const hash = v => crypto.createHash('sha256').update(String(v)).digest();
+    return crypto.timingSafeEqual(hash(a), hash(b));
+}
+
+// Login throttling: failed attempts are counted per client IP and site-wide over a
+// rolling window. The site-wide cap still holds if an attacker spoofs or rotates IPs.
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_FAILS_PER_IP = 5;
+const MAX_FAILS_TOTAL = 30;
+const loginFailures = new Map(); // key -> timestamps of recent failures
+
+function recentFailures(key, now) {
+    const recent = (loginFailures.get(key) || []).filter(t => now - t < LOGIN_WINDOW_MS);
+    if (recent.length) loginFailures.set(key, recent);
+    else loginFailures.delete(key);
+    return recent;
+}
+
+function clientIp(req) {
+    return req.get('CF-Connecting-IP') || req.ip;
+}
+
 // Login endpoint
 app.post('/api/login', (req, res) => {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
+    const now = Date.now();
+    const ipKey = 'ip:' + clientIp(req);
 
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    if (recentFailures(ipKey, now).length >= MAX_FAILS_PER_IP ||
+        recentFailures('all', now).length >= MAX_FAILS_TOTAL) {
+        return res.status(429).json({ success: false, error: 'Too many failed attempts. Try again in 15 minutes.' });
+    }
+
+    // Check both so a wrong username takes as long as a wrong password
+    const userOk = safeEqual(username || '', ADMIN_USERNAME);
+    const passOk = safeEqual(password || '', ADMIN_PASSWORD);
+    if (!(userOk && passOk)) {
+        for (const key of [ipKey, 'all']) loginFailures.set(key, [...recentFailures(key, now), now]);
+        return res.status(401).json({ success: false, error: 'Invalid username or password' });
+    }
+
+    loginFailures.delete(ipKey);
+    // New session ID on login so an ID planted before login can't be reused
+    req.session.regenerate((err) => {
+        if (err) return res.status(500).json({ success: false, error: 'Login failed' });
         req.session.authenticated = true;
         req.session.username = username;
         res.json({ success: true, message: 'Login successful' });
-    } else {
-        res.status(401).json({ success: false, error: 'Invalid username or password' });
-    }
+    });
 });
 
 // Logout endpoint
@@ -141,6 +197,10 @@ app.get('/api/auth/status', (req, res) => {
 app.post('/api/projects', requireAuth, async (req, res) => {
     try {
         const projectsData = req.body;
+        // Refuse malformed bodies so a bad request can't wipe the file
+        if (!projectsData || !Array.isArray(projectsData.projects)) {
+            return res.status(400).json({ success: false, error: 'Expected { projects: [...] }' });
+        }
         const filePath = path.join(__dirname, '..', 'data', 'projects.json');
 
         // Write to file with pretty formatting
@@ -157,6 +217,9 @@ app.post('/api/projects', requireAuth, async (req, res) => {
 app.post('/api/home', requireAuth, async (req, res) => {
     try {
         const homeData = req.body;
+        if (!homeData || typeof homeData !== 'object' || !homeData.hero || !homeData.about) {
+            return res.status(400).json({ success: false, error: 'Expected home data with hero and about sections' });
+        }
         const filePath = path.join(__dirname, '..', 'data', 'home-data.json');
 
         // Write to file with pretty formatting
@@ -222,6 +285,11 @@ app.get('/', (req, res) => {
 
 // Route for the blog page (hidden, accessible only when logged in)
 app.get('/blog', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'index.html'));
+});
+
+// Private login address: same page, the client opens the login box (see main.js)
+app.get('/sk-login', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
 

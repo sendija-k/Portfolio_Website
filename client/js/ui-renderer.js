@@ -29,15 +29,24 @@ function setupScrollObserver() {
     }, { threshold: 0.12 });
 }
 
+// Link text under the featured card; projects without a custom label link to GitHub
+function projectLinkLabel(p) {
+    return (p.linkLabel || 'View on GitHub') + ' →';
+}
+
 function renderFeatured(p) {
     const wrap = document.getElementById('featured-project-wrap');
     if (!wrap) return;
     const titleHTML = p.titleBreak || esc(p.title);
     const github = p.github || p.githubUrl || '#';
+    // A screenshot replaces the animated bar chart when the project has one
+    const visualHTML = p.image
+        ? `<div class="project-featured-shot"><img src="${esc(p.image)}" alt="${esc(p.imageAlt || '')}" width="1600" height="775" loading="lazy" decoding="async"></div>`
+        : `<div class="project-chart">${BARS_HTML}</div>`;
     wrap.innerHTML = `
-        <a href="${esc(github)}" target="_blank" class="project-featured" id="feat-proj">
+        <a href="${esc(github)}" target="_blank" rel="noopener" class="project-featured${p.image ? ' has-image' : ''}" id="feat-proj">
             <div class="project-featured-visual">
-                <div class="project-chart">${BARS_HTML}</div>
+                ${visualHTML}
                 <p class="project-featured-label">Featured Project</p>
                 <h3 class="project-featured-title">${titleHTML}</h3>
                 <div class="project-featured-metric">
@@ -53,7 +62,7 @@ function renderFeatured(p) {
                         ${(p.tags || p.tools || []).map(t => `<span class="stack-tag">${esc(t)}</span>`).join('')}
                     </div>
                 </div>
-                <span class="project-link">View on GitHub →</span>
+                <span class="project-link">${esc(projectLinkLabel(p))}</span>
             </div>
         </a>`;
     const card = wrap.querySelector('#feat-proj');
@@ -66,7 +75,7 @@ function renderSecondary(projects) {
     wrap.innerHTML = projects.map((p, idx) => {
         const github = p.github || p.githubUrl || '#';
         return `
-        <a href="${esc(github)}" target="_blank" class="project-card"
+        <a href="${esc(github)}" target="_blank" rel="noopener" class="project-card"
            ${idx > 0 ? `style="transition-delay:${idx * 0.1}s"` : ''}>
             <p class="card-num">0${idx + 2}</p>
             <h3 class="card-title">${esc(p.title)}</h3>
@@ -95,16 +104,18 @@ function renderProjectsCount() {
     countEl.textContent = label.replace(/\{n\}/g, projectsTotal);
 }
 
+// Cards appear in array order; hidden projects stay in the data but are not shown or counted
 function renderProjects(data) {
     if (!data || !data.projects) return;
-    const projects = data.projects.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    const projects = data.projects.filter(p => !p.hidden);
 
     projectsTotal = projects.length;
     renderProjectsCount();
 
     setupScrollObserver();
     if (projects[0]) renderFeatured(projects[0]);
-    if (projects.length > 1) renderSecondary(projects.slice(1));
+    else document.getElementById('featured-project-wrap').innerHTML = '';
+    renderSecondary(projects.slice(1));
 
     attachEventListeners();
 }

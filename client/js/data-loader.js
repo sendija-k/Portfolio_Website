@@ -84,6 +84,10 @@ async function saveProjectsData() {
             body: JSON.stringify(projectsData)
         });
 
+        if (response.status === 401) {
+            alert('Your login has expired. Log in again at /sk-login, then save.');
+            return false;
+        }
         if (!response.ok) {
             throw new Error('Failed to save projects');
         }
@@ -107,6 +111,10 @@ async function saveHomeData() {
             body: JSON.stringify(homeData)
         });
 
+        if (response.status === 401) {
+            alert('Your login has expired. Log in again at /sk-login, then save.');
+            return false;
+        }
         if (!response.ok) {
             throw new Error('Failed to save home data');
         }

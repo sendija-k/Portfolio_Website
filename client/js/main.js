@@ -17,8 +17,14 @@ document.addEventListener('DOMContentLoaded', async function() {
         renderProjects(data);
     }
 
-    const adminWrap = document.getElementById('adminDropdownWrap');
-    if (adminWrap) adminWrap.style.display = 'list-item';
+    // The admin gear is only shown to a logged-in owner; the login box lives at /sk-login
+    if (await checkAuthentication()) {
+        showAdminMenu();
+        if (window.location.pathname === '/sk-login') history.replaceState(null, '', '/');
+    } else if (window.location.pathname === '/sk-login') {
+        sessionStorage.setItem('pendingAdminPanel', 'none');
+        document.getElementById('loginModal').classList.add('active');
+    }
 
     const gearBtn = document.getElementById('adminGearButton');
     const dropdown = document.getElementById('adminDropdown');

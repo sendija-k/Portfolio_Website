@@ -3,34 +3,53 @@
     "logo": "SK — Portfolio"
   },
   "hero": {
-    "eyebrow": "Data Scientist & Analyst",
+    "eyebrow": "Data Science Student · Data Analyst",
     "name": "Sendija\nKurzemniece",
-    "tagline": "Hi, I'm Sendija (pronounced SEHN-dee-yah) — an aspiring data analyst with a background in language work and a growing toolkit in Excel, SQL, Power BI, and Python.",
-    "skillTags": ["Python", "SQL", "Power BI", "Excel", "Pandas", "Scikit-learn", "XGBoost", "DAX"]
-  },
-  "about": {
-    "heading": "Not your *typical*\ndata scientist.",
-    "body": [
-      "I'm Sendija, a detail-oriented and curious graduate who recently transitioned from a background in Asian Studies and freelance translation into data analytics. For years, I worked closely with language, structure, and communication, and I realized that many of the things I enjoyed — precision, pattern-finding, and clear storytelling — naturally carried over into data analysis.",
-      "Once I began exploring tools like Excel, SQL, Power BI, and Python, I found that I genuinely liked working with datasets, discovering insights, and creating clean, meaningful visualizations. Since then, I've been steadily building my technical foundation through self-learning and courses, including the Google Advanced Data Analytics Certification, while creating hands-on projects to strengthen my skills.",
-      "What motivates me now is the opportunity to turn information into something practical — whether that's a dashboard that tells a clear story, an analysis that reveals trends, or a dataset transformed into something easier to work with. My portfolio reflects the skills I'm building, how I approach problems, and the areas I want to keep improving.",
-      "Outside of data, I'm someone who values learning for its own sake, enjoys creative projects, and appreciates work that feels both challenging and meaningful. As I continue developing my technical skills, I'm looking for opportunities where I can contribute, learn, and grow."
+    "tagline": "Hi, I'm Sendija (pronounced SEHN-dee-yah). I'm a data science student with a humanities background, working in Python, SQL, Power BI and Excel.",
+    "skillTags": [
+      "Python",
+      "SQL",
+      "Power BI",
+      "Excel",
+      "Pandas",
+      "Scikit-learn",
+      "XGBoost"
     ]
   },
-  "projects": {
-    "heading": "Selected\n*Projects*"
+  "about": {
+    "heading": "Not your typical\npath to data",
+    "body": [
+      "I came to data from Asian Studies, where I spent years working with languages, history and culture: reading closely, weighing sources against each other and explaining complex ideas clearly. When I started exploring Excel, SQL, Power BI and Python, I realized those habits carried over directly. Analysis comes down to the same things: noticing patterns, questioning the details and telling the story plainly.",
+      "What started as curiosity became a focus. I earned the Google Advanced Data Analytics Certificate and began building projects to put the skills into practice. That meant cleaning raw sales data in Excel, writing SQL to dig into a CRM pipeline, designing Power BI dashboards and, as my certificate capstone, training machine learning models.",
+      "In 2026 I also founded Cosma and helped take it from spec to launch, which taught me how much a product depends on data being right.",
+      "I like work where the result is something people can use: a dashboard that answers a question at a glance, an analysis that changes a decision, or a messy dataset made reliable. In January 2027, I'm starting a Data Science degree to strengthen my foundation in statistics, mathematics and programming, so I can take on more complex problems with confidence.",
+      "I'm looking for a team where I can contribute and keep learning."
+    ]
   },
   "contact": {
-    "heading": "Let's\n*talk data.*",
-    "body": "Open to data analyst, junior data scientist, and ML-adjacent roles in Toronto or remote.",
+    "heading": "Let's talk\ndata",
+    "body": "Seeking data analyst internships and co-op opportunities in Toronto or remote.",
     "links": [
-      { "label": "Email",    "href": "mailto:sendijaievakurzemniece@gmail.com" },
-      { "label": "LinkedIn", "href": "https://linkedin.com/in/sendija-kurzemniece" },
-      { "label": "GitHub",   "href": "https://github.com/sendija-k" }
+      {
+        "label": "Email",
+        "href": "mailto:sendijaievakurzemniece@gmail.com"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com/in/sendija-ieva-kurzemniece"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sendija-k"
+      }
     ]
   },
   "footer": {
-    "left":  "© 2026 Sendija Kurzemniece",
+    "left": "© 2026 Sendija Kurzemniece",
     "right": "Toronto, Canada"
+  },
+  "projects": {
+    "heading": "Selected\nprojects",
+    "countLabel": "{n} projects / 2024–2026"
   }
 }

@@ -1,42 +1,78 @@
 {
   "projects": [
     {
-      "id": "proj-1",
-      "title": "Predicting Employee Attrition",
-      "titleBreak": "Predicting<br>Employee Attrition",
-      "metric": "95.1%",
-      "metricLabel": "AUC Score",
-      "description": "The goal of this project was to develop a machine learning model to predict whether an employee is likely to leave the company. The dataset includes features such as employee satisfaction level, average monthly hours, number of projects, tenure, and an indicator of whether the employee has left.",
-      "description2": "Two models were built — Random Forest and XGBoost — achieving AUC scores of 95.0% and 95.1% respectively. Satisfaction level, tenure, number of projects, and last evaluation score were the strongest predictors of turnover.",
-      "tags": ["Python", "Scikit-learn", "XGBoost", "Pandas"],
-      "github": "https://github.com/sendija-k/Employee_Attrition_Project"
+      "id": "proj-cosma",
+      "title": "Cosma",
+      "metric": "350+",
+      "metricLabel": "AUTOMATED TEST FILES",
+      "description": "A live web app for saving videos from YouTube, TikTok, Vimeo and other platforms into shareable playlists. I founded the company and launched the product as part of a two-person team, using AI-assisted development. I led testing against written specs, managed the PostgreSQL database and ran data checks.",
+      "description2": "",
+      "tags": [
+        "PostgreSQL",
+        "QA",
+        "Data validation",
+        "Stripe"
+      ],
+      "github": "https://cosmavideo.com",
+      "linkLabel": "Visit cosmavideo.com",
+      "image": "/client/images/projects/cosma.webp",
+      "imageAlt": "Cosma landing page: the headline “One library for every video” next to a mock-up of a video library with playlists such as Watch later and Favorites"
     },
     {
       "id": "proj-2",
       "title": "CRM Sales Pipeline",
-      "metric": "$5.9M",
-      "metricLabel": "Lost Deal Value",
-      "description": "This project analyzes a CRM sales pipeline dataset. It revealed clear patterns in agent performance, product success, industry trends, and sales cycle dynamics.",
-      "tags": ["SQL", "Power BI"],
-      "github": "https://github.com/sendija-k/CRM_Sales_Project"
+      "metric": "8,800",
+      "metricLabel": "OPPORTUNITIES ANALYZED",
+      "description": "Analyzed 8,800 B2B sales opportunities from a Maven Analytics dataset using SQL Server (joins, CTEs, window functions) and built a Power BI dashboard. Estimated lost value, calculated at list price, was $5.9M against $10.01M in won revenue, which suggests lead qualification is worth examining. The top revenue earner ranked 18th in win rate (63.1%), while the best closer won 70.4% of deals without leading in volume.",
+      "tags": [
+        "SQL",
+        "Power BI"
+      ],
+      "github": "https://github.com/sendija-k/CRM_Sales_Project",
+      "description2": ""
+    },
+    {
+      "id": "proj-1",
+      "title": "Predicting Employee Attrition (Google capstone)",
+      "titleBreak": "Predicting<br>Employee Attrition",
+      "metric": "90.9%",
+      "metricLabel": "RECALL, TEST SET",
+      "description": "Google Advanced Data Analytics capstone using the course's 15,000-record HR dataset. Trained Random Forest and XGBoost classifiers on an 80/20 split. Both reached 90.9% recall, with AUCs of 95.0% and 95.1%, effectively a tie. Satisfaction, tenure, number of projects and last evaluation score ranked highest in feature importance.",
+      "description2": "",
+      "tags": [
+        "Python",
+        "Scikit-learn",
+        "XGBoost",
+        "Pandas"
+      ],
+      "github": "https://github.com/sendija-k/Employee_Attrition_Project"
     },
     {
       "id": "proj-3",
       "title": "Data Science Salaries",
-      "metric": "$112K",
-      "metricLabel": "Average Salary",
-      "description": "This project analyzes a global dataset of data science-related job salaries across job roles, compensation, experience levels, employment types, work models, and company details across multiple countries and years.",
-      "tags": ["Power BI"],
-      "github": "https://github.com/sendija-k/Data_Science_Salaries_Project"
+      "metric": "$82K → $153K",
+      "metricLabel": "DATA SCIENTIST PAY, MID TO SENIOR",
+      "description": "Cleaned 607 Kaggle salary records in Power Query and built a three-page Power BI benchmarking report on pay by role, country, experience level and work model. Remote roles had the highest average pay ($122K, vs. $81K for hybrid), though the small sample and the mix of countries and seniority limit what that shows.",
+      "tags": [
+        "Power BI"
+      ],
+      "github": "https://github.com/sendija-k/Data_Science_Salaries_Project",
+      "description2": ""
     },
     {
       "id": "proj-4",
       "title": "Bike Sales",
-      "metric": "100%",
-      "metricLabel": "Data Integrity",
-      "description": "This project demonstrated the process of cleaning and preparing raw sales data, producing a dashboard covering total revenue, order volume, peak sales day, top-selling product, and customer segmentation.",
-      "tags": ["Excel", "Pivot Tables", "XLOOKUP"],
-      "github": "https://github.com/sendija-k/Bike_Sales_Project"
+      "metric": "89",
+      "metricLabel": "ROWS CLEANED",
+      "description": "Practice project: cleaned an 89-row Kaggle bike sales file in Excel (a duplicate ID, a duplicated row, missing values filled from matching records, a zero unit price, trailing spaces) and built a dashboard with dynamic KPIs (XLOOKUP, INDEX/MATCH, SUMIF) and PivotTables. Women aged 35–64 were the largest customer segment.",
+      "tags": [
+        "Excel",
+        "Pivot Tables",
+        "XLOOKUP"
+      ],
+      "github": "https://github.com/sendija-k/Bike_Sales_Project",
+      "description2": "",
+      "hidden": true
     }
   ]
 }

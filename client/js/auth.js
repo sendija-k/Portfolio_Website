@@ -9,6 +9,9 @@ function initAuth() {
         return;
     }
 
+    const adminLogoutButton = document.getElementById('adminLogoutButton');
+    if (adminLogoutButton) adminLogoutButton.addEventListener('click', logout);
+
     // Close login modal
     closeLoginModal.addEventListener('click', () => {
         loginModal.classList.remove('active');
@@ -50,6 +53,7 @@ function initAuth() {
                 loginModal.classList.remove('active');
                 e.target.reset();
                 loginError.classList.remove('show');
+                showAdminMenu();
 
                 // Open the appropriate admin panel
                 const pendingPanel = sessionStorage.getItem('pendingAdminPanel');
@@ -61,7 +65,10 @@ function initAuth() {
 
                 const courseDataAdminModal = document.getElementById('courseDataAdminModal');
 
-                if (pendingPanel === 'home') {
+                if (pendingPanel === 'none') {
+                    // Logged in from /sk-login: just reveal the gear and tidy the URL
+                    history.replaceState(null, '', '/');
+                } else if (pendingPanel === 'home') {
                     homeAdminModal.classList.add('active');
                     await loadHomeAdminData();
                 } else if (pendingPanel === 'blog') {
@@ -84,6 +91,21 @@ function initAuth() {
             loginError.classList.add('show');
         }
     });
+}
+
+// Reveal the admin gear in the nav (hidden from visitors)
+function showAdminMenu() {
+    const adminWrap = document.getElementById('adminDropdownWrap');
+    if (adminWrap) adminWrap.style.display = 'list-item';
+}
+
+async function logout() {
+    try {
+        await fetch('/api/logout', { method: 'POST' });
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+    window.location.href = '/';
 }
 
 // Check authentication status

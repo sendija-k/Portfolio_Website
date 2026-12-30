@@ -14,6 +14,7 @@
 
             <!-- Projects List Tab -->
             <div id="admin-list" class="admin-tab-content active">
+                <p class="admin-hint">Cards appear in this order; the first visible one is the featured card. Hidden projects keep their content but don't appear on the site or in the count.</p>
                 <div id="projectsList" class="projects-list"></div>
             </div>
 
@@ -46,8 +47,22 @@
                         <input type="text" name="tags" required placeholder="Python, Scikit-learn, Pandas">
                     </div>
                     <div class="form-group">
-                        <label>GitHub URL:</label>
+                        <label>Link URL (GitHub repo or live site):</label>
                         <input type="url" name="github" required placeholder="https://github.com/username/repo">
+                    </div>
+                    <div class="form-group">
+                        <label>Link Text (optional):</label>
+                        <input type="text" name="linkLabel" placeholder="View on GitHub">
+                        <small>Shown on the featured card, followed by →. Leave empty for “View on GitHub”.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Image (optional, featured card):</label>
+                        <input type="text" name="image" placeholder="/client/images/projects/name.webp">
+                        <small>Path to a screenshot in client/images/projects/. Replaces the bar chart when the project is featured.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Alt Text:</label>
+                        <input type="text" name="imageAlt" placeholder="Describe what the screenshot shows">
                     </div>
                     <button type="submit" class="btn-primary">Add Project</button>
                 </form>
@@ -89,8 +104,22 @@
                         <input type="text" name="tags" required>
                     </div>
                     <div class="form-group">
-                        <label>GitHub URL:</label>
+                        <label>Link URL (GitHub repo or live site):</label>
                         <input type="url" name="github" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Link Text (optional):</label>
+                        <input type="text" name="linkLabel" placeholder="View on GitHub">
+                        <small>Shown on the featured card, followed by →. Leave empty for “View on GitHub”.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Image (optional, featured card):</label>
+                        <input type="text" name="image" placeholder="/client/images/projects/name.webp">
+                        <small>Path to a screenshot in client/images/projects/. Replaces the bar chart when the project is featured.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Alt Text:</label>
+                        <input type="text" name="imageAlt" placeholder="Describe what the screenshot shows">
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn-primary">Update Project</button>

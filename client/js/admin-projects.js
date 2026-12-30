@@ -61,19 +61,10 @@ function initProjectsAdmin() {
             const maxId = existingIds.length ? Math.max(...existingIds) : 0;
             const newId = `proj-${maxId + 1}`;
 
-            const newProject = {
-                id: newId,
-                title: formData.get('title'),
-                metric: formData.get('metric'),
-                metricLabel: formData.get('metricLabel'),
-                description: formData.get('description'),
-                description2: formData.get('description2') || '',
-                tags: formData.get('tags').split(',').map(t => t.trim()).filter(t => t),
-                github: formData.get('github'),
-            };
+            const newProject = { id: newId, ...readProjectForm(formData) };
 
             projectsData.projects.push(newProject);
-            await saveProjectsData();
+            if (!(await saveProjectsData())) return;
             renderProjects(projectsData);
             loadAdminProjects();
             e.target.reset();
@@ -90,18 +81,13 @@ function initProjectsAdmin() {
             const idx = projectsData.projects.findIndex(p => p.id === projectId);
             if (idx === -1) return;
 
-            projectsData.projects[idx] = {
-                ...projectsData.projects[idx],
-                title: formData.get('title'),
-                metric: formData.get('metric'),
-                metricLabel: formData.get('metricLabel'),
-                description: formData.get('description'),
-                description2: formData.get('description2') || '',
-                tags: formData.get('tags').split(',').map(t => t.trim()).filter(t => t),
-                github: formData.get('github'),
-            };
+            const previous = projectsData.projects[idx];
+            const updated = { ...previous, ...readProjectForm(formData) };
+            // titleBreak is a hand-made line-broken title; drop it once the title is edited
+            if (updated.title !== previous.title) delete updated.titleBreak;
+            projectsData.projects[idx] = updated;
 
-            await saveProjectsData();
+            if (!(await saveProjectsData())) return;
             renderProjects(projectsData);
             loadAdminProjects();
             alert('Project updated successfully!');
@@ -115,7 +101,7 @@ function initProjectsAdmin() {
             if (!confirm('Are you sure you want to delete this project?')) return;
 
             projectsData.projects = projectsData.projects.filter(p => p.id !== projectId);
-            await saveProjectsData();
+            if (!(await saveProjectsData())) return;
             renderProjects(projectsData);
             loadAdminProjects();
             document.getElementById('editProjectForm').style.display = 'none';
@@ -125,19 +111,45 @@ function initProjectsAdmin() {
     }
 }
 
+// Fields shared by the Add and Edit forms. Optional fields are removed when left empty.
+function readProjectForm(formData) {
+    const project = {
+        title: formData.get('title'),
+        metric: formData.get('metric'),
+        metricLabel: formData.get('metricLabel'),
+        description: formData.get('description'),
+        description2: formData.get('description2') || '',
+        tags: formData.get('tags').split(',').map(t => t.trim()).filter(t => t),
+        github: formData.get('github'),
+    };
+    for (const key of ['linkLabel', 'image', 'imageAlt']) {
+        const value = (formData.get(key) || '').trim();
+        project[key] = value || undefined; // undefined keys are dropped by JSON.stringify
+    }
+    return project;
+}
+
 function loadAdminProjects() {
     if (!projectsData || !projectsData.projects) return;
 
+    const projects = projectsData.projects;
+    const featuredId = (projects.find(p => !p.hidden) || {}).id;
     const projectsList = document.getElementById('projectsList');
-    projectsList.innerHTML = projectsData.projects.map(project => `
-        <div class="project-item">
+    projectsList.innerHTML = projects.map((project, idx) => `
+        <div class="project-item${project.hidden ? ' is-hidden' : ''}">
             <div class="project-item-info">
-                <h4>${project.title}</h4>
-                <p>${project.description}</p>
-                <p><strong>Tags:</strong> ${(project.tags || []).join(', ')}</p>
-                ${project.metric ? `<p><strong>Metric:</strong> ${project.metric} — ${project.metricLabel}</p>` : ''}
+                <h4>${esc(project.title)}
+                    ${project.id === featuredId ? '<span class="project-badge">Featured</span>' : ''}
+                    ${project.hidden ? '<span class="project-badge">Hidden</span>' : ''}
+                </h4>
+                <p>${esc(project.description)}</p>
+                <p><strong>Tags:</strong> ${esc((project.tags || []).join(', '))}</p>
+                ${project.metric ? `<p><strong>Metric:</strong> ${esc(project.metric)} — ${esc(project.metricLabel || '')}</p>` : ''}
             </div>
             <div class="project-item-actions">
+                <button class="btn-secondary" title="Move up" aria-label="Move ${esc(project.title)} up" ${idx === 0 ? 'disabled' : ''} onclick="moveProject('${project.id}', -1)">↑</button>
+                <button class="btn-secondary" title="Move down" aria-label="Move ${esc(project.title)} down" ${idx === projects.length - 1 ? 'disabled' : ''} onclick="moveProject('${project.id}', 1)">↓</button>
+                <button class="btn-secondary" onclick="toggleProjectHidden('${project.id}')">${project.hidden ? 'Show' : 'Hide'}</button>
                 <button class="btn-secondary" onclick="editProject('${project.id}')">Edit</button>
             </div>
         </div>
@@ -145,9 +157,38 @@ function loadAdminProjects() {
 
     const editProjectSelect = document.getElementById('editProjectSelect');
     editProjectSelect.innerHTML = '<option value="">-- Select a project --</option>' +
-        projectsData.projects.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+        projects.map(p => `<option value="${esc(p.id)}">${esc(p.title)}${p.hidden ? ' (hidden)' : ''}</option>`).join('');
     editProjectSelect.value = '';
     document.getElementById('editProjectForm').style.display = 'none';
+}
+
+// Reorder and hide/show save immediately; the list and the page re-render from the saved data
+async function updateProjects(change) {
+    const before = JSON.stringify(projectsData.projects);
+    change();
+    if (!(await saveProjectsData())) {
+        projectsData.projects = JSON.parse(before);
+        return;
+    }
+    renderProjects(projectsData);
+    loadAdminProjects();
+}
+
+function moveProject(projectId, direction) {
+    const list = projectsData.projects;
+    const idx = list.findIndex(p => p.id === projectId);
+    const target = idx + direction;
+    if (idx === -1 || target < 0 || target >= list.length) return;
+    updateProjects(() => { [list[idx], list[target]] = [list[target], list[idx]]; });
+}
+
+function toggleProjectHidden(projectId) {
+    const project = projectsData.projects.find(p => p.id === projectId);
+    if (!project) return;
+    updateProjects(() => {
+        if (project.hidden) delete project.hidden;
+        else project.hidden = true;
+    });
 }
 
 function editProject(projectId) {
@@ -175,4 +216,7 @@ function loadProjectForEdit(projectId) {
     form.elements['description2'].value = project.description2 || '';
     form.elements['tags'].value        = (project.tags || project.tools || []).join(', ');
     form.elements['github'].value      = project.github || project.githubUrl || '';
+    form.elements['linkLabel'].value   = project.linkLabel || '';
+    form.elements['image'].value       = project.image || '';
+    form.elements['imageAlt'].value    = project.imageAlt || '';
 }
