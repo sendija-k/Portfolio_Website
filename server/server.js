@@ -278,25 +278,24 @@ app.post('/api/course-catalog', requireAuth, async (req, res) => {
     }
 });
 
-// Route for the main page
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
+// Cloudflare overrides our no-cache header on .js/.css with a 4-hour browser cache,
+// so stamp those URLs with a version that changes on every restart (i.e. every deploy).
+// Browsers then fetch new code right after a deploy instead of running a stale copy.
+const ASSET_VERSION = Date.now().toString(36);
+const INDEX_HTML = require('fs').readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+    .replace(/(src="client\/js\/[^"?]+\.js)"/g, `$1?v=${ASSET_VERSION}"`)
+    .replace(/(href="styles\.css)"/g, `$1?v=${ASSET_VERSION}"`);
 
-// Route for the blog page (hidden, accessible only when logged in)
-app.get('/blog', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
+function sendIndex(req, res) {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(INDEX_HTML);
+}
 
-// Private login address: same page, the client opens the login box (see main.js)
-app.get('/sk-login', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
-
-// Route for the course planner page (hidden, accessible only when logged in)
-app.get('/course', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'index.html'));
-});
+// The main page and the hidden pages all serve the same index.html; routing is client-side
+app.get('/', sendIndex);
+app.get('/blog', sendIndex);                // hidden blog, logged in only
+app.get('/sk-login', sendIndex);            // private login address (see main.js)
+app.get('/course', sendIndex);              // hidden course planner, logged in only
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
